@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | Shopnix</title>
+    
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/style.css">
+    
+    <!-- Product Page CSS -->
+    <style>
+        /* Product Page Specific Styles */
+        .product-page {
+            padding-top: var(--header-height);
+            min-height: 100vh;
+            background: var(--background);
+        }
+
+        .product-breadcrumb {
+            padding: var(--space-lg) 0;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .breadcrumb-links {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            color: var(--text-secondary);
+            font-size: var(--text-sm);
+        }
+
+        .breadcrumb-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+
+        .breadcrumb-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .breadcrumb-separator {
+            color: var(--text-tertiary);
+        }
+
+        /* Product Container */
+        .product-container {
+            padding: var(--space-3xl) 0;
+        }
+
+        .product-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: var(--space-3xl);
+            margin-bottom: var(--space-3xl);
+        }
+
+        /* Product Gallery */
+        .product-gallery {
+            position: relative;
+        }
+
+        .main-image {
+            width: 100%;
+            height: 500px;
+            border-radius: var(--radius-xl);
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--border-color);
+            margin-bottom: var(--space-lg);
+            cursor: zoom-in;
+        }
+
+        .main-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            transition: transform var(--transition-base);
+        }
+
+        .main-image:hover img {
+            transform: scale(1.05);
+        }
+
+        .image-thumbnails {
+            display: flex;
+            gap: var(--space-md);
+            overflow-x: auto;
+            padding: var(--space-xs) 0;
+        }
+
+        .thumbnail {
+            width: 80px;
+            height: 80px;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all var(--transition-fast);
+            flex-shrink: 0;
+        }
+
+        .thumbnail:hover,
+        .thumbnail.active {
+            border-color: var(--primary-color);
+        }
+
+        .thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* Product Info */
+        .product-info {
+            padding: var(--space-xl) 0;
+        }
+
+        .product-badge {
+            display: inline-block;
+            padding: var(--space-xs) var(--space-md);
+            background: linear-gradient(135deg, var(--secondary-color), #34d399);
+            color: white;
+            font-size: var(--text-sm);
+            font-weight: 600;
+            border-radius: var(--radius-full);
+            margin-bottom: var(--space-lg);
+        }
+
+        .product-title {
+            font-size: var(--text-4xl);
+            font-weight: 700;
+            line-height: 1.2;
+            margin-bottom: var(--space-lg);
+            color: var(--text-primary);
+        }
+
+        .product-price-section {
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+            padding-bottom: var(--space-lg);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .current-price {
+            font-size: var(--text-3xl);
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .original-price {
+            font-size: var(--text-xl);
+            color: var(--text-tertiary);
+            text-decoration: line-through;
+            font-weight: 500;
+        }
+
+        .discount-badge {
+            padding: var(--space-xs) var(--space-md);
+            background: #ef4444;
+            color: white;
+            border-radius: var(--radius-full);
+            font-size: var(--text-sm);
+            font-weight: 600;
+        }
+
+        .product-rating {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            margin-bottom: var(--space-xl);
+        }
+
+        .rating-stars {
+            display: flex;
+            gap: 2px;
+        }
+
+        .star {
+            color: #fbbf24;
+            font-size: var(--text-lg);
+        }
+
+        .star.empty {
+            color: var(--border-color);
+        }
+
+        .review-count {
+            color: var(--text-secondary);
+            font-size: var(--text-base);
+        }
+
+        .rating-link {
+            color: var(--primary-color);
+            font-size: var(--text-base);
+            text-decoration: none;
+            transition: color var(--transition-fast);
+        }
+
+        .rating-link:hover {
+            color: var(--primary-dark);
+        }
+
+        .product-description {
+            margin-bottom: var(--space-xl);
+            color: var(--text-secondary);
+            line-height: 1.7;
+            font-size: var(--text-lg);
+        }
+
+        /* Product Actions */
+        .product-actions {
+            margin-bottom: var(--space-xl);
+        }
+
+        .quantity-selector {
+            display: flex;
+            align-items: center;
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        .quantity-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: var(--text-base);
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+
+        .quantity-btn {
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface);
+            border: none;
+            color: var(--text-primary);
+            font-size: var(--text-xl);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .quantity-btn:hover {
+            background: var(--background);
+            color: var(--primary-color);
+        }
+
+        .quantity-input {
+            width: 60px;
+            height: 48px;
+            border: none;
+            text-align: center;
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--text-primary);
+            background: var(--surface);
+            outline: none;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        .btn-add-to-cart {
+            flex: 2;
+        }
+
+        .btn-wishlist {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: var(--space-md);
+            background: var(--surface);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .btn-wishlist:hover,
+        .btn-wishlist.active {
+            color: #ef4444;
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* Product Meta */
+        .product-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: var(--space-lg);
+            margin-bottom: var(--space-3xl);
+            padding: var(--space-xl);
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+        }
+
+        .meta-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--background);
+            border-radius: var(--radius-full);
+            color: var(--primary-color);
+        }
+
+        .meta-content h4 {
+            font-size: var(--text-sm);
+            color: var(--text-tertiary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .meta-content p {
+            font-size: var(--text-base);
+            color: var(--text-primary);
+            font-weight: 500;
+            margin-bottom: 0;
+        }
+
+        /* Accordion Sections */
+        .accordion-section {
+            margin-bottom: var(--space-3xl);
+        }
+
+        .accordion-title {
+            font-size: var(--text-2xl);
+            font-weight: 600;
+            margin-bottom: var(--space-lg);
+            color: var(--text-primary);
+        }
+
+        .accordion {
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+        }
+
+        .accordion-item {
+            border-bottom: 1px solid var(--border-color);
+            background: var(--surface);
+        }
+
+        .accordion-item:last-child {
+            border-bottom: none;
+        }
+
+        .accordion-header {
+            padding: var(--space-xl);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color var(--transition-fast);
+        }
+
+        .accordion-header:hover {
+            background: var(--background);
+        }
+
+        .accordion-header h4 {
+            font-size: var(--text-lg);
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0;
+        }
+
+        .accordion-icon {
+            transition: transform var(--transition-base);
+        }
+
+        .accordion-item.active .accordion-icon {
+            transform: rotate(45deg);
+        }
+
+        .accordion-content {
+            padding: 0 var(--space-xl);
+            max-height: 0;
+            overflow: hidden;
+            transition: all var(--transition-base);
+            background: var(--surface);
+        }
+
+        .accordion-item.active .accordion-content {
+            padding: 0 var(--space-xl) var(--space-xl);
+            max-height: 500px;
+        }
+
+        .accordion-content p {
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: var(--space-md);
+        }
+
+        .accordion-content ul {
+            list-style: none;
+            margin-bottom: var(--space-md);
+        }
+
+        .accordion-content li {
+            color: var(--text-secondary);
+            margin-bottom: var(--space-sm);
+            padding-left: var(--space-lg);
+            position: relative;
+            line-height: 1.6;
+        }
+
+        .accordion-content li::before {
+            content: "•";
+            color: var(--primary-color);
+            position: absolute;
+            left: 0;
+        }
+
+        /* Related Products */
+        .related-products {
+            padding: var(--space-3xl) 0;
+            background: var(--background);
+        }
+
+        .related-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: var(--space-xl);
+        }
+
+        /* Zoom Modal */
+        .zoom-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: var(--z-modal);
+            padding: var(--space-lg);
+        }
+
+        .zoom-modal.active {
+            display: flex;
+            animation: fadeIn var(--transition-base);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .zoom-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            position: relative;
+        }
+
+        .zoom-image {
+            width: 100%;
+            height: auto;
+            max-height: 90vh;
+            object-fit: contain;
+            border-radius: var(--radius-lg);
+        }
+
+        .close-zoom {
+            position: absolute;
+            top: -40px;
+            right: 0;
+            width: 36px;
+            height: 36px;
+            background: var(--surface);
+            border: none;
+            border-radius: var(--radius-full);
+            color: var(--text-primary);
+            font-size: var(--text-xl);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all var(--transition-fast);
+        }
+
+        .close-zoom:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .product-main {
+                grid-template-columns: 1fr;
+                gap: var(--space-2xl);
+            }
+            
+            .main-image {
+                height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .product-title {
+                font-size: var(--text-3xl);
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .meta-item {
+                flex-direction: column;
+                text-align: center;
+                gap: var(--space-sm);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .product-price-section {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-md);
+            }
+            
+            .product-rating {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-sm);
+            }
+            
+            .quantity-selector {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: var(--space-md);
+            }
+            
+            .quantity-control {
+                width: 100%;
+            }
+        }
+    </style>
+    
+    <!-- Favicon -->
+    <link rel="icon" href="assets/icons/favicon.ico" type="image/x-icon">
+</head>
+<body>
+    <!-- Preloader -->
+    <div class="preloader" id="preloader">
+        <div class="preloader-content">
+            <div class="logo-loader">
+                <span class="logo-text">Shopnix</span>
+            </div>
+            <div class="loader-bar">
+                <div class="loader-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="header" id="header">
+        <div class="container">
+            <nav class="nav">
+                <!-- Logo -->
+                <a href="index.html" class="logo" id="site-logo">
+                    <span class="logo-text">Shopnix</span>
+                </a>
+
+                <!-- Categories Button -->
+                <div class="categories-dropdown">
+                    <button class="categories-btn" id="categoriesBtn">
+                        <span>Categories</span>
+                        <svg class="dropdown-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M6 9l6 6 6-6"/>
+                        </svg>
+                    </button>
+                    <div class="dropdown-menu" id="categoriesMenu">
+                        <div class="dropdown-grid">
+                            <!-- Categories injected via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Bar -->
+                <div class="search-container">
+                    <div class="search-bar">
+                        <svg class="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <path d="M21 21l-4.35-4.35"/>
+                        </svg>
+                        <input type="text" class="search-input" placeholder="Search for products, brands, and categories...">
+                        <button class="search-btn">Search</button>
+                    </div>
+                </div>
+
+                <!-- Header Icons -->
+                <div class="header-icons">
+                    <!-- Theme Toggle -->
+                    <button class="icon-btn theme-toggle" id="themeToggle" aria-label="Toggle theme">
+                        <svg class="sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="5"/>
+                            <line x1="12" y1="1" x2="12" y2="3"/>
+                            <line x1="12" y1="21" x2="12" y2="23"/>
+                            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                            <line x1="1" y1="12" x2="3" y2="12"/>
+                            <line x1="21" y1="12" x2="23" y2="12"/>
+                            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                        </svg>
+                        <svg class="moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                        </svg>
+                    </button>
+
+                    <!-- User -->
+                    <a href="login.html" class="icon-btn" aria-label="Sign in">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                    </a>
+
+                    <!-- Wishlist -->
+                    <button class="icon-btn wishlist-btn" id="wishlistBtn" aria-label="Wishlist">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                        </svg>
+                        <span class="badge" id="wishlistCount">0</span>
+                    </button>
+
+                    <!-- Cart -->
+                    <button class="icon-btn cart-btn" id="cartBtn" aria-label="Cart">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="9" cy="21" r="1"/>
+                            <circle cx="20" cy="21" r="1"/>
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                        </svg>
+                        <span class="badge" id="cartCount">0</span>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Cart Drawer -->
+    <div class="cart-drawer" id="cartDrawer">
+        <div class="drawer-header">
+            <h3>Your Cart</h3>
+            <button class="close-drawer" id="closeCart">×</button>
+        </div>
+        <div class="drawer-content">
+            <div class="empty-cart" id="emptyCart">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="9" cy="21" r="1"/>
+                    <circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+                <p>Your cart is empty</p>
+                <a href="#products" class="btn btn-primary">Start Shopping</a>
+            </div>
+            <div class="cart-items" id="cartItems"></div>
+        </div>
+        <div class="drawer-footer">
+            <div class="cart-total">
+                <span>Subtotal:</span>
+                <span class="total-amount">$0.00</span>
+            </div>
+            <button class="btn btn-primary btn-block" disabled>Checkout</button>
+        </div>
+    </div>
+    <div class="drawer-overlay" id="drawerOverlay"></div>
+
+    <!-- Main Content -->
+    <main class="product-page">
+        <!-- Breadcrumb -->
+        <div class="product-breadcrumb">
+            <div class="container">
+                <div class="breadcrumb-links" id="breadcrumb">
+                    <!-- Dynamic breadcrumb will be inserted here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Container -->
+        <div class="container">
+            <div class="product-container">
+                <!-- Product Main Section -->
+                <div class="product-main">
+                    <!-- Product Gallery -->
+                    <div class="product-gallery">
+                        <div class="main-image" id="mainImage">
+                            <img src="" alt="Main product image" id="currentImage">
+                        </div>
+                        
+                        <div class="image-thumbnails" id="thumbnails">
+                            <!-- Thumbnails will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- Product Info -->
+                    <div class="product-info">
+                        <span class="product-badge" id="productBadge">Featured</span>
+                        
+                        <h1 class="product-title" id="productTitle">Ceramic Stoneware Bowl Set</h1>
+                        
+                        <div class="product-price-section">
+                            <span class="current-price" id="currentPrice">$89.99</span>
+                            <span class="original-price" id="originalPrice">$129.99</span>
+                            <span class="discount-badge" id="discountBadge">31% OFF</span>
+                        </div>
+
+                        <div class="product-rating">
+                            <div class="rating-stars" id="ratingStars">
+                                <!-- Stars will be inserted here -->
+                            </div>
+                            <span class="review-count" id="reviewCount">(142 reviews)</span>
+                            <a href="#reviews" class="rating-link">View all reviews</a>
+                        </div>
+
+                        <p class="product-description" id="productDescription">
+                            Handcrafted by master artisans using traditional techniques, this stoneware bowl set brings elegance and durability to your dining table. Each piece is uniquely glazed, ensuring no two bowls are exactly alike.
+                        </p>
+
+                        <!-- Product Actions -->
+                        <div class="product-actions">
+                            <div class="quantity-selector">
+                                <span class="quantity-label">Quantity:</span>
+                                <div class="quantity-control">
+                                    <button class="quantity-btn" id="decreaseQty">−</button>
+                                    <input type="number" class="quantity-input" id="quantityInput" value="1" min="1" max="10">
+                                    <button class="quantity-btn" id="increaseQty">+</button>
+                                </div>
+                            </div>
+
+                            <div class="action-buttons">
+                                <button class="btn btn-primary btn-lg btn-add-to-cart" id="addToCartBtn">
+                                    Add to Cart
+                                </button>
+                                <button class="btn-wishlist" id="wishlistBtnProduct" aria-label="Add to wishlist">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Product Meta -->
+                        <div class="product-meta">
+                            <div class="meta-item">
+                                <div class="meta-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                                    </svg>
+                                </div>
+                                <div class="meta-content">
+                                    <h4>Free Shipping</h4>
+                                    <p>Orders over $50</p>
+                                </div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                    </svg>
+                                </div>
+                                <div class="meta-content">
+                                    <h4>Delivery</h4>
+                                    <p>2-5 business days</p>
+                                </div>
+                            </div>
+                            <div class="meta-item">
+                                <div class="meta-icon">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                    </svg>
+                                </div>
+                                <div class="meta-content">
+                                    <h4>Secure Payment</h4>
+                                    <p>100% Secure</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Accordion Sections -->
+                <div class="accordion-section">
+                    <h2 class="accordion-title">Product Details</h2>
+                    <div class="accordion">
+                        <!-- Product Details -->
+                        <div class="accordion-item active">
+                            <div class="accordion-header" data-target="details">
+                                <h4>Product Details</h4>
+                                <svg class="accordion-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                            </div>
+                            <div class="accordion-content" id="details">
+                                <p>Each bowl in this set is meticulously handcrafted by skilled artisans using techniques passed down through generations. The stoneware is fired at high temperatures, making it durable, chip-resistant, and safe for everyday use.</p>
+                                <ul>
+                                    <li><strong>Material:</strong> Premium stoneware clay</li>
+                                    <li><strong>Finish:</strong> Food-safe glaze, dishwasher safe</li>
+                                    <li><strong>Dimensions:</strong> Large bowl: 8" diameter, Small bowl: 6" diameter</li>
+                                    <li><strong>Weight:</strong> Set of 4 weighs 3.2 kg</li>
+                                    <li><strong>Care:</strong> Microwave, oven, and dishwasher safe</li>
+                                    <li><strong>Origin:</strong> Handmade in Portugal</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Shipping & Returns -->
+                        <div class="accordion-item">
+                            <div class="accordion-header" data-target="shipping">
+                                <h4>Shipping & Returns</h4>
+                                <svg class="accordion-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                            </div>
+                            <div class="accordion-content" id="shipping">
+                                <p>We strive to make your shopping experience as smooth as possible with our flexible shipping and return policies.</p>
+                                <ul>
+                                    <li><strong>Free Shipping:</strong> On all orders over $50</li>
+                                    <li><strong>Standard Shipping:</strong> 2-5 business days - $4.99</li>
+                                    <li><strong>Express Shipping:</strong> 1-2 business days - $9.99</li>
+                                    <li><strong>Returns:</strong> 30-day return policy for unused items</li>
+                                    <li><strong>Exchanges:</strong> Free exchanges within 14 days</li>
+                                    <li><strong>International:</strong> Available to 50+ countries</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Seller Notes -->
+                        <div class="accordion-item">
+                            <div class="accordion-header" data-target="seller">
+                                <h4>Seller Notes</h4>
+                                <svg class="accordion-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                            </div>
+                            <div class="accordion-content" id="seller">
+                                <p>We are a family-owned studio dedicated to preserving traditional pottery techniques while creating functional art for modern homes.</p>
+                                <ul>
+                                    <li><strong>Established:</strong> 1985</li>
+                                    <li><strong>Location:</strong> Lisbon, Portugal</li>
+                                    <li><strong>Materials:</strong> Sustainably sourced clay and natural pigments</li>
+                                    <li><strong>Process:</strong> Each piece is unique due to handcrafting</li>
+                                    <li><strong>Quality:</strong> 100% satisfaction guaranteed</li>
+                                    <li><strong>Community:</strong> Supporting local artisans and fair trade</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Related Products -->
+                <div class="related-products">
+                    <h2 class="section-title">You May Also Like</h2>
+                    <p class="section-subtitle">Discover similar artisanal products</p>
+                    
+                    <div class="related-grid" id="relatedProducts">
+                        <!-- Related products will be inserted here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Zoom Modal -->
+    <div class="zoom-modal" id="zoomModal">
+        <div class="zoom-content">
+            <img src="" alt="Zoomed product image" class="zoom-image" id="zoomedImage">
+            <button class="close-zoom" id="closeZoom">×</button>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <a href="index.html" class="logo footer-logo">
+                        <span class="logo-text">Shopnix</span>
+                    </a>
+                    <p class="footer-description" id="footerDescription">
+                        Shopnix connects you with unique, handcrafted products from independent creators around the world.
+                    </p>
+                    <div class="social-links" id="socialLinks">
+                        <!-- Social links injected via JS -->
+                    </div>
+                </div>
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h4>Shop</h4>
+                        <ul class="footer-menu" id="footerMenu1">
+                            <!-- Links injected via JS -->
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Support</h4>
+                        <ul class="footer-menu">
+                            <li><a href="#">Help Center</a></li>
+                            <li><a href="#">Shipping Info</a></li>
+                            <li><a href="#">Returns & Exchanges</a></li>
+                            <li><a href="#">Size Guide</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h4>Company</h4>
+                        <ul class="footer-menu">
+                            <li><a href="#">About Us</a></li>
+                            <li><a href="#">Our Story</a></li>
+                            <li><a href="#">Careers</a></li>
+                            <li><a href="#">Press</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; <span id="currentYear"></span> Shopnix. All rights reserved.</p>
+                <div class="footer-legal">
+                    <a href="#">Privacy Policy</a>
+                    <a href="#">Terms of Service</a>
+                    <a href="#">Cookie Policy</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/config.js"></script>
+    <script src="js/main.js"></script>
+    
+    <!-- Product Page JavaScript -->
+    <script>
+        // Product Page Specific JavaScript
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get DOM elements
+            const mainImage = document.getElementById('currentImage');
+            const thumbnailsContainer = document.getElementById('thumbnails');
+            const zoomModal = document.getElementById('zoomModal');
+            const zoomedImage = document.getElementById('zoomedImage');
+            const closeZoom = document.getElementById('closeZoom');
+            const decreaseQty = document.getElementById('decreaseQty');
+            const increaseQty = document.getElementById('increaseQty');
+            const quantityInput = document.getElementById('quantityInput');
+            const addToCartBtn = document.getElementById('addToCartBtn');
+            const wishlistBtnProduct = document.getElementById('wishlistBtnProduct');
+            const accordionHeaders = document.querySelectorAll('.accordion-header');
+            const breadcrumb = document.getElementById('breadcrumb');
+            const productBadge = document.getElementById('productBadge');
+            const productTitle = document.getElementById('productTitle');
+            const currentPrice = document.getElementById('currentPrice');
+            const originalPrice = document.getElementById('originalPrice');
+            const discountBadge = document.getElementById('discountBadge');
+            const ratingStars = document.getElementById('ratingStars');
+            const reviewCount = document.getElementById('reviewCount');
+            const productDescription = document.getElementById('productDescription');
+            const relatedProducts = document.getElementById('relatedProducts');
+            const currentYear = document.getElementById('currentYear');
+
+            // Set current year
+            if (currentYear) {
+                currentYear.textContent = new Date().getFullYear();
+            }
+
+            // Product Data (In real app, this would come from backend)
+            const productData = {
+                id: 1,
+                name: "Ceramic Stoneware Bowl Set",
+                currentPrice: 89.99,
+                originalPrice: 129.99,
+                rating: 4.8,
+                reviewCount: 142,
+                description: "Handcrafted by master artisans using traditional techniques, this stoneware bowl set brings elegance and durability to your dining table. Each piece is uniquely glazed, ensuring no two bowls are exactly alike.",
+                category: "Home & Garden",
+                isFeatured: true,
+                isNew: true,
+                inStock: true,
+                images: [
+                    "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=1",
+                    "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
+                ],
+                relatedProducts: [2, 3, 4, 5] // IDs of related products
+            };
+
+            // Initialize product page
+            function initProductPage() {
+                updateBreadcrumb();
+                loadProductData();
+                initImageGallery();
+                initQuantitySelector();
+                initAccordions();
+                loadRelatedProducts();
+            }
+
+            // Update breadcrumb
+            function updateBreadcrumb() {
+                if (!breadcrumb) return;
+                
+                breadcrumb.innerHTML = `
+                    <a href="index.html">Home</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <a href="#categories">${productData.category}</a>
+                    <span class="breadcrumb-separator">/</span>
+                    <span>${productData.name}</span>
+                `;
+            }
+
+            // Load product data
+            function loadProductData() {
+                // Update product info
+                if (productTitle) productTitle.textContent = productData.name;
+                if (currentPrice) currentPrice.textContent = `${ShopnixConfig.currencySymbol}${productData.currentPrice}`;
+                if (originalPrice) originalPrice.textContent = `${ShopnixConfig.currencySymbol}${productData.originalPrice}`;
+                if (productDescription) productDescription.textContent = productData.description;
+                if (reviewCount) reviewCount.textContent = `(${productData.reviewCount} reviews)`;
+
+                // Calculate discount
+                const discount = Math.round(((productData.originalPrice - productData.currentPrice) / productData.originalPrice) * 100);
+                if (discountBadge) discountBadge.textContent = `${discount}% OFF`;
+
+                // Update badge
+                if (productBadge) {
+                    if (productData.isNew) {
+                        productBadge.textContent = "New Arrival";
+                        productBadge.style.background = "linear-gradient(135deg, var(--secondary-color), #34d399)";
+                    } else if (discount > 20) {
+                        productBadge.textContent = "Best Seller";
+                        productBadge.style.background = "linear-gradient(135deg, var(--primary-color), var(--primary-light))";
+                    }
+                }
+
+                // Generate stars
+                if (ratingStars) {
+                    ratingStars.innerHTML = generateStars(productData.rating);
+                }
+            }
+
+            // Generate star rating HTML
+            function generateStars(rating) {
+                const fullStars = Math.floor(rating);
+                const hasHalfStar = rating % 1 >= 0.5;
+                let starsHTML = '';
+                
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= fullStars) {
+                        starsHTML += '<span class="star full">★</span>';
+                    } else if (i === fullStars + 1 && hasHalfStar) {
+                        starsHTML += '<span class="star half">★</span>';
+                    } else {
+                        starsHTML += '<span class="star empty">★</span>';
+                    }
+                }
+                
+                return starsHTML;
+            }
+
+            // Initialize image gallery
+            function initImageGallery() {
+                if (!mainImage || !thumbnailsContainer) return;
+
+                // Set first image as main
+                mainImage.src = productData.images[0];
+                mainImage.alt = productData.name;
+
+                // Create thumbnails
+                thumbnailsContainer.innerHTML = '';
+                productData.images.forEach((image, index) => {
+                    const thumbnail = document.createElement('div');
+                    thumbnail.className = `thumbnail ${index === 0 ? 'active' : ''}`;
+                    thumbnail.innerHTML = `<img src="${image}" alt="${productData.name} - View ${index + 1}">`;
+                    
+                    thumbnail.addEventListener('click', () => {
+                        // Update main image
+                        mainImage.src = image;
+                        
+                        // Update active thumbnail
+                        document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+                        thumbnail.classList.add('active');
+                    });
+                    
+                    thumbnailsContainer.appendChild(thumbnail);
+                });
+
+                // Image zoom functionality
+                if (mainImage.parentElement) {
+                    mainImage.parentElement.addEventListener('click', () => {
+                        zoomedImage.src = mainImage.src;
+                        zoomModal.classList.add('active');
+                        document.body.style.overflow = 'hidden';
+                    });
+                }
+
+                // Close zoom modal
+                if (closeZoom) {
+                    closeZoom.addEventListener('click', () => {
+                        zoomModal.classList.remove('active');
+                        document.body.style.overflow = '';
+                    });
+                }
+
+                if (zoomModal) {
+                    zoomModal.addEventListener('click', (e) => {
+                        if (e.target === zoomModal) {
+                            zoomModal.classList.remove('active');
+                            document.body.style.overflow = '';
+                        }
+                    });
+                }
+            }
+
+            // Initialize quantity selector
+            function initQuantitySelector() {
+                if (!decreaseQty || !increaseQty || !quantityInput) return;
+
+                decreaseQty.addEventListener('click', () => {
+                    let value = parseInt(quantityInput.value) || 1;
+                    if (value > 1) {
+                        quantityInput.value = value - 1;
+                    }
+                });
+
+                increaseQty.addEventListener('click', () => {
+                    let value = parseInt(quantityInput.value) || 1;
+                    if (value < 10) {
+                        quantityInput.value = value + 1;
+                    }
+                });
+
+                quantityInput.addEventListener('change', () => {
+                    let value = parseInt(quantityInput.value) || 1;
+                    if (value < 1) quantityInput.value = 1;
+                    if (value > 10) quantityInput.value = 10;
+                });
+            }
+
+            // Initialize accordions
+            function initAccordions() {
+                accordionHeaders.forEach(header => {
+                    header.addEventListener('click', () => {
+                        const targetId = header.dataset.target;
+                        const accordionItem = header.parentElement;
+                        const content = document.getElementById(targetId);
+                        
+                        // Toggle active class
+                        accordionItem.classList.toggle('active');
+                        
+                        // Toggle icon
+                        const icon = header.querySelector('.accordion-icon');
+                        if (icon) {
+                            if (accordionItem.classList.contains('active')) {
+                                icon.style.transform = 'rotate(45deg)';
+                            } else {
+                                icon.style.transform = 'rotate(0deg)';
+                            }
+                        }
+                    });
+                });
+            }
+
+            // Load related products
+            function loadRelatedProducts() {
+                if (!relatedProducts) return;
+
+                // Filter related products from config
+                const related = ShopnixConfig.products.filter(product => 
+                    productData.relatedProducts.includes(product.id) && product.id !== productData.id
+                ).slice(0, 4);
+
+                // Display related products
+                relatedProducts.innerHTML = '';
+                related.forEach(product => {
+                    const isInWishlist = window.state?.wishlist?.includes(product.id) || false;
+                    const productCard = document.createElement('div');
+                    productCard.className = 'product-card';
+                    productCard.innerHTML = `
+                        <div class="product-image">
+                            <img src="${product.image}" alt="${product.name}" loading="lazy">
+                            ${product.isNew ? '<span class="product-badge new">New</span>' : ''}
+                            ${product.originalPrice ? '<span class="product-badge sale">Sale</span>' : ''}
+                            <button class="wishlist-toggle ${isInWishlist ? 'active' : ''}" 
+                                    data-product-id="${product.id}"
+                                    aria-label="${isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="${isInWishlist ? 'currentColor' : 'none'}" 
+                                     stroke="currentColor" stroke-width="2">
+                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                                </svg>
+                            </button>
+                            <div class="product-overlay">
+                                <button class="btn btn-primary add-to-cart" data-product-id="${product.id}">
+                                    Add to Cart
+                                </button>
+                            </div>
+                        </div>
+                        <div class="product-info">
+                            <h3 class="product-title">${product.name}</h3>
+                            <div class="product-price">
+                                ${product.originalPrice ? 
+                                    `<span class="original-price">${ShopnixConfig.currencySymbol}${product.originalPrice}</span>` : 
+                                    ''}
+                                <span class="current-price">${ShopnixConfig.currencySymbol}${product.price}</span>
+                            </div>
+                            <div class="product-rating">
+                                <div class="stars">
+                                    ${generateStars(product.rating)}
+                                </div>
+                                <span class="review-count">(${product.reviewCount})</span>
+                            </div>
+                            <span class="product-category">${product.category}</span>
+                        </div>
+                    `;
+                    relatedProducts.appendChild(productCard);
+                });
+
+                // Add event listeners to related product cards
+                setTimeout(() => {
+                    const wishlistToggles = relatedProducts.querySelectorAll('.wishlist-toggle');
+                    const addToCartButtons = relatedProducts.querySelectorAll('.add-to-cart');
+
+                    wishlistToggles.forEach(toggle => {
+                        toggle.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const productId = parseInt(toggle.dataset.productId);
+                            toggleWishlist(productId, toggle);
+                        });
+                    });
+
+                    addToCartButtons.forEach(button => {
+                        button.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            const productId = parseInt(button.dataset.productId);
+                            addToCart(productId);
+                        });
+                    });
+                }, 100);
+            }
+
+            // Toggle wishlist (reuse from main.js if available)
+            function toggleWishlist(productId, button) {
+                if (typeof window.toggleWishlist === 'function') {
+                    window.toggleWishlist(productId, button);
+                } else {
+                    // Fallback implementation
+                    button.classList.toggle('active');
+                    const svg = button.querySelector('svg');
+                    if (button.classList.contains('active')) {
+                        svg.setAttribute('fill', 'currentColor');
+                        button.setAttribute('aria-label', 'Remove from wishlist');
+                    } else {
+                        svg.setAttribute('fill', 'none');
+                        button.setAttribute('aria-label', 'Add to wishlist');
+                    }
+                }
+            }
+
+            // Add to cart (reuse from main.js if available)
+            function addToCart(productId) {
+                if (typeof window.addToCart === 'function') {
+                    window.addToCart(productId);
+                } else {
+                    // Fallback implementation
+                    showNotification('Added to cart!');
+                }
+            }
+
+            // Show notification
+            function showNotification(message) {
+                const notification = document.createElement('div');
+                notification.className = 'notification';
+                notification.textContent = message;
+                notification.style.position = 'fixed';
+                notification.style.top = '100px';
+                notification.style.right = '20px';
+                notification.style.background = 'var(--primary-color)';
+                notification.style.color = 'white';
+                notification.style.padding = 'var(--space-md) var(--space-lg)';
+                notification.style.borderRadius = 'var(--radius-md)';
+                notification.style.boxShadow = 'var(--shadow-lg)';
+                notification.style.zIndex = 'var(--z-modal)';
+                notification.style.transform = 'translateX(150%)';
+                notification.style.transition = 'transform var(--transition-base)';
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(0)';
+                }, 10);
+                
+                setTimeout(() => {
+                    notification.style.transform = 'translateX(150%)';
+                    setTimeout(() => {
+                        if (notification.parentNode) {
+                            notification.parentNode.removeChild(notification);
+                        }
+                    }, 300);
+                }, 3000);
+            }
+
+            // Add to cart button event
+            if (addToCartBtn) {
+                addToCartBtn.addEventListener('click', () => {
+                    const quantity = parseInt(quantityInput.value) || 1;
+                    // In real app, you would add product with quantity
+                    addToCart(productData.id);
+                    showNotification(`${quantity} × ${productData.name} added to cart!`);
+                });
+            }
+
+            // Wishlist button event
+            if (wishlistBtnProduct) {
+                wishlistBtnProduct.addEventListener('click', () => {
+                    wishlistBtnProduct.classList.toggle('active');
+                    const svg = wishlistBtnProduct.querySelector('svg');
+                    if (wishlistBtnProduct.classList.contains('active')) {
+                        svg.setAttribute('fill', 'currentColor');
+                        showNotification('Added to wishlist!');
+                    } else {
+                        svg.setAttribute('fill', 'none');
+                        showNotification('Removed from wishlist!');
+                    }
+                });
+            }
+
+            // Initialize the page
+            initProductPage();
+        });
+    </script>
+</body>
+</html>
