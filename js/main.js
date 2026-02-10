@@ -243,9 +243,7 @@ function renderProducts() {
                     <button class="btn btn-primary add-to-cart" data-product-id="${product.id}">
                         Add to Cart
                     </button>
-                    <button class="btn btn-secondary view-details" data-product-id="${product.id}">
-                        View Details
-                    </button>
+                    
                 </div>
             </div>
             <div class="product-info">
@@ -418,20 +416,8 @@ function addProductEventListeners() {
         });
     });
     
-    // View Details buttons
-    const viewDetailsButtons = document.querySelectorAll('.view-details');
-    viewDetailsButtons.forEach(button => {
-        button.addEventListener('click', (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            
-            const productId = parseInt(button.dataset.productId);
-            
-            if (productId) {
-                window.location.href = `product.html?id=${productId}`;
-            }
-        });
-    });
+
+
     
     // Product card hover effects
     const productCards = document.querySelectorAll('.product-card');
