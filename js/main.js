@@ -224,6 +224,8 @@ function renderProducts() {
         const isInWishlist = state.wishlist.includes(product.id);
         const productCard = document.createElement('div');
         productCard.className = 'product-card';
+        productCard.setAttribute('data-product-id', product.id);
+        
         productCard.innerHTML = `
             <div class="product-image">
                 <img src="${product.image}" alt="${product.name}" loading="lazy">
@@ -233,13 +235,16 @@ function renderProducts() {
                         data-product-id="${product.id}"
                         aria-label="${isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="${isInWishlist ? 'currentColor' : 'none'}" 
-                         stroke="currentColor" stroke-width="2">
+                        stroke="currentColor" stroke-width="2">
                         <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
                     </svg>
                 </button>
                 <div class="product-overlay">
                     <button class="btn btn-primary add-to-cart" data-product-id="${product.id}">
                         Add to Cart
+                    </button>
+                    <button class="btn btn-secondary view-details" data-product-id="${product.id}">
+                        View Details
                     </button>
                 </div>
             </div>
@@ -260,6 +265,17 @@ function renderProducts() {
                 <span class="product-category">${product.category}</span>
             </div>
         `;
+        
+        // Make entire card clickable, except when clicking on buttons
+        productCard.addEventListener('click', (e) => {
+            // Only navigate if not clicking on buttons
+            if (!e.target.closest('.wishlist-toggle') && 
+                !e.target.closest('.add-to-cart') && 
+                !e.target.closest('.view-details')) {
+                window.location.href = `product.html?id=${product.id}`;
+            }
+        });
+        
         dom.productsGrid.appendChild(productCard);
     });
     
@@ -380,6 +396,7 @@ function initEventListeners() {
 }
 
 // Add Product Event Listeners
+// Add Product Event Listeners
 function addProductEventListeners() {
     // Wishlist toggles
     const wishlistToggles = document.querySelectorAll('.wishlist-toggle');
@@ -398,6 +415,21 @@ function addProductEventListeners() {
             e.stopPropagation();
             const productId = parseInt(button.dataset.productId);
             addToCart(productId);
+        });
+    });
+    
+    // View Details buttons
+    const viewDetailsButtons = document.querySelectorAll('.view-details');
+    viewDetailsButtons.forEach(button => {
+        button.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const productId = parseInt(button.dataset.productId);
+            
+            if (productId) {
+                window.location.href = `product.html?id=${productId}`;
+            }
         });
     });
     

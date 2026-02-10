@@ -959,143 +959,191 @@
     <script src="js/main.js"></script>
     
     <!-- Product Page JavaScript -->
-    <script>
-        // Product Page Specific JavaScript
-        document.addEventListener('DOMContentLoaded', function() {
-            // Get DOM elements
-            const mainImage = document.getElementById('currentImage');
-            const thumbnailsContainer = document.getElementById('thumbnails');
-            const zoomModal = document.getElementById('zoomModal');
-            const zoomedImage = document.getElementById('zoomedImage');
-            const closeZoom = document.getElementById('closeZoom');
-            const decreaseQty = document.getElementById('decreaseQty');
-            const increaseQty = document.getElementById('increaseQty');
-            const quantityInput = document.getElementById('quantityInput');
-            const addToCartBtn = document.getElementById('addToCartBtn');
-            const wishlistBtnProduct = document.getElementById('wishlistBtnProduct');
-            const accordionHeaders = document.querySelectorAll('.accordion-header');
-            const breadcrumb = document.getElementById('breadcrumb');
-            const productBadge = document.getElementById('productBadge');
-            const productTitle = document.getElementById('productTitle');
-            const currentPrice = document.getElementById('currentPrice');
-            const originalPrice = document.getElementById('originalPrice');
-            const discountBadge = document.getElementById('discountBadge');
-            const ratingStars = document.getElementById('ratingStars');
-            const reviewCount = document.getElementById('reviewCount');
-            const productDescription = document.getElementById('productDescription');
-            const relatedProducts = document.getElementById('relatedProducts');
-            const currentYear = document.getElementById('currentYear');
+<script>
+    // Product Page Specific JavaScript
+    document.addEventListener('DOMContentLoaded', function() {
+        // Get DOM elements
+        const mainImage = document.getElementById('currentImage');
+        const thumbnailsContainer = document.getElementById('thumbnails');
+        const zoomModal = document.getElementById('zoomModal');
+        const zoomedImage = document.getElementById('zoomedImage');
+        const closeZoom = document.getElementById('closeZoom');
+        const decreaseQty = document.getElementById('decreaseQty');
+        const increaseQty = document.getElementById('increaseQty');
+        const quantityInput = document.getElementById('quantityInput');
+        const addToCartBtn = document.getElementById('addToCartBtn');
+        const wishlistBtnProduct = document.getElementById('wishlistBtnProduct');
+        const accordionHeaders = document.querySelectorAll('.accordion-header');
+        const breadcrumb = document.getElementById('breadcrumb');
+        const productBadge = document.getElementById('productBadge');
+        const productTitle = document.getElementById('productTitle');
+        const currentPrice = document.getElementById('currentPrice');
+        const originalPrice = document.getElementById('originalPrice');
+        const discountBadge = document.getElementById('discountBadge');
+        const ratingStars = document.getElementById('ratingStars');
+        const reviewCount = document.getElementById('reviewCount');
+        const productDescription = document.getElementById('productDescription');
+        const relatedProducts = document.getElementById('relatedProducts');
+        const currentYear = document.getElementById('currentYear');
 
-            // Set current year
-            if (currentYear) {
-                currentYear.textContent = new Date().getFullYear();
+        // Set current year
+        if (currentYear) {
+            currentYear.textContent = new Date().getFullYear();
+        }
+
+        // Get product data from config (not JSON file)
+        function fetchProductData(productId) {
+            // Use ShopnixConfig.products from config.js
+            if (typeof ShopnixConfig !== 'undefined' && ShopnixConfig.products) {
+                return ShopnixConfig.products.find(p => p.id === productId) || null;
+            }
+            console.error('ShopnixConfig not loaded!');
+            return null;
+        }
+
+        // Get related products from config
+        function fetchRelatedProducts(currentProductId, currentCategory) {
+            if (typeof ShopnixConfig !== 'undefined' && ShopnixConfig.products) {
+                return ShopnixConfig.products.filter(product => 
+                    product.id !== currentProductId && 
+                    product.category === currentCategory
+                ).slice(0, 4);
+            }
+            return [];
+        }
+
+        let productData = null;
+
+        // Initialize product page
+        function initProductPage() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = parseInt(urlParams.get('id'));
+            
+            console.log('Product ID from URL:', productId); // Debug
+            
+            if (!productId) {
+                console.error('No product ID found in URL');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            productData = fetchProductData(productId);
+            
+            console.log('Product Data:', productData); // Debug
+            
+            if (!productData) {
+                console.error('Product not found with ID:', productId);
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            updateBreadcrumb();
+            loadProductData();
+            initImageGallery();
+            initQuantitySelector();
+            initAccordions();
+            
+            // Load related products
+            const related = fetchRelatedProducts(productId, productData.category);
+            loadRelatedProducts(related);
+        }
+
+        // Update breadcrumb
+        function updateBreadcrumb() {
+            if (!breadcrumb || !productData) return;
+            
+            breadcrumb.innerHTML = `
+                <a href="index.html">Home</a>
+                <span class="breadcrumb-separator">/</span>
+                <a href="#categories">${productData.category}</a>
+                <span class="breadcrumb-separator">/</span>
+                <span>${productData.name}</span>
+            `;
+        }
+
+        // Load product data
+        function loadProductData() {
+            if (!productData) return;
+            
+            // Update product info
+            if (productTitle) productTitle.textContent = productData.name;
+            if (currentPrice) currentPrice.textContent = `${ShopnixConfig.currencySymbol}${productData.price}`;
+            if (originalPrice && productData.originalPrice) {
+                originalPrice.textContent = `${ShopnixConfig.currencySymbol}${productData.originalPrice}`;
+                originalPrice.style.display = 'block';
+            } else if (originalPrice) {
+                originalPrice.style.display = 'none';
+            }
+            if (productDescription) productDescription.textContent = productData.description;
+            if (reviewCount) reviewCount.textContent = `(${productData.reviewCount || 0} reviews)`;
+
+            // Calculate discount if original price exists
+            if (discountBadge && productData.originalPrice) {
+                const discount = Math.round(((productData.originalPrice - productData.price) / productData.originalPrice) * 100);
+                discountBadge.textContent = `${discount}% OFF`;
+                discountBadge.style.display = 'inline-block';
+            } else if (discountBadge) {
+                discountBadge.style.display = 'none';
             }
 
-            // Product Data (In real app, this would come from backend)
-            const productData = {
-                id: 1,
-                name: "Ceramic Stoneware Bowl Set",
-                currentPrice: 89.99,
-                originalPrice: 129.99,
-                rating: 4.8,
-                reviewCount: 142,
-                description: "Handcrafted by master artisans using traditional techniques, this stoneware bowl set brings elegance and durability to your dining table. Each piece is uniquely glazed, ensuring no two bowls are exactly alike.",
-                category: "Home & Garden",
-                isFeatured: true,
-                isNew: true,
-                inStock: true,
-                images: [
-                    "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=1",
-                    "https://images.unsplash.com/photo-1556228453-efd6c1ff04f6?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80",
-                    "https://images.unsplash.com/photo-1578301978693-85fa9c0320b9?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80"
-                ],
-                relatedProducts: [2, 3, 4, 5] // IDs of related products
-            };
-
-            // Initialize product page
-            function initProductPage() {
-                updateBreadcrumb();
-                loadProductData();
-                initImageGallery();
-                initQuantitySelector();
-                initAccordions();
-                loadRelatedProducts();
-            }
-
-            // Update breadcrumb
-            function updateBreadcrumb() {
-                if (!breadcrumb) return;
-                
-                breadcrumb.innerHTML = `
-                    <a href="index.html">Home</a>
-                    <span class="breadcrumb-separator">/</span>
-                    <a href="#categories">${productData.category}</a>
-                    <span class="breadcrumb-separator">/</span>
-                    <span>${productData.name}</span>
-                `;
-            }
-
-            // Load product data
-            function loadProductData() {
-                // Update product info
-                if (productTitle) productTitle.textContent = productData.name;
-                if (currentPrice) currentPrice.textContent = `${ShopnixConfig.currencySymbol}${productData.currentPrice}`;
-                if (originalPrice) originalPrice.textContent = `${ShopnixConfig.currencySymbol}${productData.originalPrice}`;
-                if (productDescription) productDescription.textContent = productData.description;
-                if (reviewCount) reviewCount.textContent = `(${productData.reviewCount} reviews)`;
-
-                // Calculate discount
-                const discount = Math.round(((productData.originalPrice - productData.currentPrice) / productData.originalPrice) * 100);
-                if (discountBadge) discountBadge.textContent = `${discount}% OFF`;
-
-                // Update badge
-                if (productBadge) {
-                    if (productData.isNew) {
-                        productBadge.textContent = "New Arrival";
-                        productBadge.style.background = "linear-gradient(135deg, var(--secondary-color), #34d399)";
-                    } else if (discount > 20) {
-                        productBadge.textContent = "Best Seller";
-                        productBadge.style.background = "linear-gradient(135deg, var(--primary-color), var(--primary-light))";
-                    }
+            // Update badge
+            if (productBadge) {
+                if (productData.isNew) {
+                    productBadge.textContent = "New Arrival";
+                    productBadge.style.background = "linear-gradient(135deg, var(--secondary-color), #34d399)";
+                    productBadge.style.display = 'inline-block';
+                } else if (productData.originalPrice && 
+                          ((productData.originalPrice - productData.price) / productData.originalPrice * 100) > 20) {
+                    productBadge.textContent = "Best Seller";
+                    productBadge.style.background = "linear-gradient(135deg, var(--primary-color), var(--primary-light))";
+                    productBadge.style.display = 'inline-block';
+                } else {
+                    productBadge.style.display = 'none';
                 }
-
-                // Generate stars
-                if (ratingStars) {
-                    ratingStars.innerHTML = generateStars(productData.rating);
-                }
             }
 
-            // Generate star rating HTML
-            function generateStars(rating) {
-                const fullStars = Math.floor(rating);
-                const hasHalfStar = rating % 1 >= 0.5;
-                let starsHTML = '';
-                
-                for (let i = 1; i <= 5; i++) {
-                    if (i <= fullStars) {
-                        starsHTML += '<span class="star full">★</span>';
-                    } else if (i === fullStars + 1 && hasHalfStar) {
-                        starsHTML += '<span class="star half">★</span>';
-                    } else {
-                        starsHTML += '<span class="star empty">★</span>';
-                    }
-                }
-                
-                return starsHTML;
+            // Generate stars
+            if (ratingStars) {
+                ratingStars.innerHTML = generateStars(productData.rating || 0);
             }
+        }
 
-            // Initialize image gallery
-            function initImageGallery() {
-                if (!mainImage || !thumbnailsContainer) return;
+        // Generate star rating HTML
+        function generateStars(rating) {
+            const fullStars = Math.floor(rating);
+            const hasHalfStar = rating % 1 >= 0.5;
+            let starsHTML = '';
+            
+            for (let i = 1; i <= 5; i++) {
+                if (i <= fullStars) {
+                    starsHTML += '<span class="star full">★</span>';
+                } else if (i === fullStars + 1 && hasHalfStar) {
+                    starsHTML += '<span class="star half">★</span>';
+                } else {
+                    starsHTML += '<span class="star empty">★</span>';
+                }
+            }
+            
+            return starsHTML;
+        }
 
-                // Set first image as main
-                mainImage.src = productData.images[0];
-                mainImage.alt = productData.name;
+        // Initialize image gallery
+        function initImageGallery() {
+            if (!mainImage || !thumbnailsContainer || !productData) return;
 
-                // Create thumbnails
-                thumbnailsContainer.innerHTML = '';
-                productData.images.forEach((image, index) => {
+            // Use image array if available, otherwise use single image
+            const images = productData.images && productData.images.length > 0 
+                ? productData.images 
+                : [productData.image];
+
+            // Set first image as main
+            mainImage.src = images[0];
+            mainImage.alt = productData.name;
+
+            // Create thumbnails if multiple images
+            thumbnailsContainer.innerHTML = '';
+            if (images.length > 1) {
+                images.forEach((image, index) => {
                     const thumbnail = document.createElement('div');
                     thumbnail.className = `thumbnail ${index === 0 ? 'active' : ''}`;
                     thumbnail.innerHTML = `<img src="${image}" alt="${productData.name} - View ${index + 1}">`;
@@ -1111,249 +1159,261 @@
                     
                     thumbnailsContainer.appendChild(thumbnail);
                 });
+                thumbnailsContainer.style.display = 'flex';
+            } else {
+                thumbnailsContainer.style.display = 'none';
+            }
 
-                // Image zoom functionality
-                if (mainImage.parentElement) {
-                    mainImage.parentElement.addEventListener('click', () => {
-                        zoomedImage.src = mainImage.src;
-                        zoomModal.classList.add('active');
-                        document.body.style.overflow = 'hidden';
-                    });
-                }
+            // Image zoom functionality
+            if (mainImage.parentElement) {
+                mainImage.parentElement.addEventListener('click', () => {
+                    zoomedImage.src = mainImage.src;
+                    zoomModal.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                });
+            }
 
-                // Close zoom modal
-                if (closeZoom) {
-                    closeZoom.addEventListener('click', () => {
+            // Close zoom modal
+            if (closeZoom) {
+                closeZoom.addEventListener('click', () => {
+                    zoomModal.classList.remove('active');
+                    document.body.style.overflow = '';
+                });
+            }
+
+            if (zoomModal) {
+                zoomModal.addEventListener('click', (e) => {
+                    if (e.target === zoomModal) {
                         zoomModal.classList.remove('active');
                         document.body.style.overflow = '';
-                    });
-                }
-
-                if (zoomModal) {
-                    zoomModal.addEventListener('click', (e) => {
-                        if (e.target === zoomModal) {
-                            zoomModal.classList.remove('active');
-                            document.body.style.overflow = '';
-                        }
-                    });
-                }
-            }
-
-            // Initialize quantity selector
-            function initQuantitySelector() {
-                if (!decreaseQty || !increaseQty || !quantityInput) return;
-
-                decreaseQty.addEventListener('click', () => {
-                    let value = parseInt(quantityInput.value) || 1;
-                    if (value > 1) {
-                        quantityInput.value = value - 1;
                     }
                 });
+            }
+        }
 
-                increaseQty.addEventListener('click', () => {
-                    let value = parseInt(quantityInput.value) || 1;
-                    if (value < 10) {
-                        quantityInput.value = value + 1;
+        // Initialize quantity selector
+        function initQuantitySelector() {
+            if (!decreaseQty || !increaseQty || !quantityInput) return;
+
+            decreaseQty.addEventListener('click', () => {
+                let value = parseInt(quantityInput.value) || 1;
+                if (value > 1) {
+                    quantityInput.value = value - 1;
+                }
+            });
+
+            increaseQty.addEventListener('click', () => {
+                let value = parseInt(quantityInput.value) || 1;
+                if (value < 10) {
+                    quantityInput.value = value + 1;
+                }
+            });
+
+            quantityInput.addEventListener('change', () => {
+                let value = parseInt(quantityInput.value) || 1;
+                if (value < 1) quantityInput.value = 1;
+                if (value > 10) quantityInput.value = 10;
+            });
+        }
+
+        // Initialize accordions
+        function initAccordions() {
+            accordionHeaders.forEach(header => {
+                header.addEventListener('click', () => {
+                    const targetId = header.dataset.target;
+                    const accordionItem = header.parentElement;
+                    const content = document.getElementById(targetId);
+                    
+                    // Toggle active class
+                    accordionItem.classList.toggle('active');
+                    
+                    // Toggle icon
+                    const icon = header.querySelector('.accordion-icon');
+                    if (icon) {
+                        if (accordionItem.classList.contains('active')) {
+                            icon.style.transform = 'rotate(45deg)';
+                        } else {
+                            icon.style.transform = 'rotate(0deg)';
+                        }
                     }
                 });
+            });
+        }
 
-                quantityInput.addEventListener('change', () => {
-                    let value = parseInt(quantityInput.value) || 1;
-                    if (value < 1) quantityInput.value = 1;
-                    if (value > 10) quantityInput.value = 10;
-                });
+        // Load related products
+        function loadRelatedProducts(relatedProductsData) {
+            if (!relatedProducts || !relatedProductsData || relatedProductsData.length === 0) {
+                relatedProducts.style.display = 'none';
+                return;
             }
 
-            // Initialize accordions
-            function initAccordions() {
-                accordionHeaders.forEach(header => {
-                    header.addEventListener('click', () => {
-                        const targetId = header.dataset.target;
-                        const accordionItem = header.parentElement;
-                        const content = document.getElementById(targetId);
-                        
-                        // Toggle active class
-                        accordionItem.classList.toggle('active');
-                        
-                        // Toggle icon
-                        const icon = header.querySelector('.accordion-icon');
-                        if (icon) {
-                            if (accordionItem.classList.contains('active')) {
-                                icon.style.transform = 'rotate(45deg)';
-                            } else {
-                                icon.style.transform = 'rotate(0deg)';
-                            }
-                        }
-                    });
-                });
-            }
-
-            // Load related products
-            function loadRelatedProducts() {
-                if (!relatedProducts) return;
-
-                // Filter related products from config
-                const related = ShopnixConfig.products.filter(product => 
-                    productData.relatedProducts.includes(product.id) && product.id !== productData.id
-                ).slice(0, 4);
-
-                // Display related products
-                relatedProducts.innerHTML = '';
-                related.forEach(product => {
-                    const isInWishlist = window.state?.wishlist?.includes(product.id) || false;
-                    const productCard = document.createElement('div');
-                    productCard.className = 'product-card';
-                    productCard.innerHTML = `
-                        <div class="product-image">
-                            <img src="${product.image}" alt="${product.name}" loading="lazy">
-                            ${product.isNew ? '<span class="product-badge new">New</span>' : ''}
-                            ${product.originalPrice ? '<span class="product-badge sale">Sale</span>' : ''}
-                            <button class="wishlist-toggle ${isInWishlist ? 'active' : ''}" 
-                                    data-product-id="${product.id}"
-                                    aria-label="${isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="${isInWishlist ? 'currentColor' : 'none'}" 
-                                     stroke="currentColor" stroke-width="2">
-                                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                                </svg>
+            // Display related products
+            relatedProducts.innerHTML = '';
+            relatedProductsData.forEach(product => {
+                const isInWishlist = window.state?.wishlist?.includes(product.id) || false;
+                const productCard = document.createElement('div');
+                productCard.className = 'product-card';
+                productCard.innerHTML = `
+                    <div class="product-image">
+                        <img src="${product.image}" alt="${product.name}" loading="lazy">
+                        ${product.isNew ? '<span class="product-badge new">New</span>' : ''}
+                        ${product.originalPrice ? '<span class="product-badge sale">Sale</span>' : ''}
+                        <button class="wishlist-toggle ${isInWishlist ? 'active' : ''}" 
+                                data-product-id="${product.id}"
+                                aria-label="${isInWishlist ? 'Remove from wishlist' : 'Add to wishlist'}">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="${isInWishlist ? 'currentColor' : 'none'}" 
+                                 stroke="currentColor" stroke-width="2">
+                                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                            </svg>
+                        </button>
+                        <div class="product-overlay">
+                            <button class="btn btn-primary add-to-cart" data-product-id="${product.id}">
+                                Add to Cart
                             </button>
-                            <div class="product-overlay">
-                                <button class="btn btn-primary add-to-cart" data-product-id="${product.id}">
-                                    Add to Cart
-                                </button>
-                            </div>
                         </div>
-                        <div class="product-info">
-                            <h3 class="product-title">${product.name}</h3>
-                            <div class="product-price">
-                                ${product.originalPrice ? 
-                                    `<span class="original-price">${ShopnixConfig.currencySymbol}${product.originalPrice}</span>` : 
-                                    ''}
-                                <span class="current-price">${ShopnixConfig.currencySymbol}${product.price}</span>
-                            </div>
-                            <div class="product-rating">
-                                <div class="stars">
-                                    ${generateStars(product.rating)}
-                                </div>
-                                <span class="review-count">(${product.reviewCount})</span>
-                            </div>
-                            <span class="product-category">${product.category}</span>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.name}</h3>
+                        <div class="product-price">
+                            ${product.originalPrice ? 
+                                `<span class="original-price">${ShopnixConfig.currencySymbol}${product.originalPrice}</span>` : 
+                                ''}
+                            <span class="current-price">${ShopnixConfig.currencySymbol}${product.price}</span>
                         </div>
-                    `;
-                    relatedProducts.appendChild(productCard);
+                        <div class="product-rating">
+                            <div class="stars">
+                                ${generateStars(product.rating || 0)}
+                            </div>
+                            <span class="review-count">(${product.reviewCount || 0})</span>
+                        </div>
+                        <span class="product-category">${product.category}</span>
+                    </div>
+                `;
+                
+                // Make entire card clickable to go to product page
+                productCard.addEventListener('click', (e) => {
+                    if (!e.target.closest('.wishlist-toggle') && 
+                        !e.target.closest('.add-to-cart')) {
+                        window.location.href = `product.html?id=${product.id}`;
+                    }
+                });
+                
+                relatedProducts.appendChild(productCard);
+            });
+
+            // Add event listeners to related product cards
+            setTimeout(() => {
+                const wishlistToggles = relatedProducts.querySelectorAll('.wishlist-toggle');
+                const addToCartButtons = relatedProducts.querySelectorAll('.add-to-cart');
+
+                wishlistToggles.forEach(toggle => {
+                    toggle.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const productId = parseInt(toggle.dataset.productId);
+                        toggleWishlist(productId, toggle);
+                    });
                 });
 
-                // Add event listeners to related product cards
-                setTimeout(() => {
-                    const wishlistToggles = relatedProducts.querySelectorAll('.wishlist-toggle');
-                    const addToCartButtons = relatedProducts.querySelectorAll('.add-to-cart');
-
-                    wishlistToggles.forEach(toggle => {
-                        toggle.addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            const productId = parseInt(toggle.dataset.productId);
-                            toggleWishlist(productId, toggle);
-                        });
+                addToCartButtons.forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const productId = parseInt(button.dataset.productId);
+                        addToCart(productId);
                     });
+                });
+            }, 100);
+        }
 
-                    addToCartButtons.forEach(button => {
-                        button.addEventListener('click', (e) => {
-                            e.stopPropagation();
-                            const productId = parseInt(button.dataset.productId);
-                            addToCart(productId);
-                        });
-                    });
-                }, 100);
-            }
-
-            // Toggle wishlist (reuse from main.js if available)
-            function toggleWishlist(productId, button) {
-                if (typeof window.toggleWishlist === 'function') {
-                    window.toggleWishlist(productId, button);
+        // Toggle wishlist
+        function toggleWishlist(productId, button) {
+            if (typeof window.toggleWishlist === 'function') {
+                window.toggleWishlist(productId, button);
+            } else {
+                button.classList.toggle('active');
+                const svg = button.querySelector('svg');
+                if (button.classList.contains('active')) {
+                    svg.setAttribute('fill', 'currentColor');
+                    button.setAttribute('aria-label', 'Remove from wishlist');
+                    showNotification('Added to wishlist!');
                 } else {
-                    // Fallback implementation
-                    button.classList.toggle('active');
-                    const svg = button.querySelector('svg');
-                    if (button.classList.contains('active')) {
-                        svg.setAttribute('fill', 'currentColor');
-                        button.setAttribute('aria-label', 'Remove from wishlist');
-                    } else {
-                        svg.setAttribute('fill', 'none');
-                        button.setAttribute('aria-label', 'Add to wishlist');
-                    }
+                    svg.setAttribute('fill', 'none');
+                    button.setAttribute('aria-label', 'Add to wishlist');
+                    showNotification('Removed from wishlist!');
                 }
             }
+        }
 
-            // Add to cart (reuse from main.js if available)
-            function addToCart(productId) {
-                if (typeof window.addToCart === 'function') {
-                    window.addToCart(productId);
-                } else {
-                    // Fallback implementation
-                    showNotification('Added to cart!');
-                }
+        // Add to cart
+        function addToCart(productId) {
+            if (typeof window.addToCart === 'function') {
+                window.addToCart(productId);
+            } else {
+                showNotification('Added to cart!');
             }
+        }
 
-            // Show notification
-            function showNotification(message) {
-                const notification = document.createElement('div');
-                notification.className = 'notification';
-                notification.textContent = message;
-                notification.style.position = 'fixed';
-                notification.style.top = '100px';
-                notification.style.right = '20px';
-                notification.style.background = 'var(--primary-color)';
-                notification.style.color = 'white';
-                notification.style.padding = 'var(--space-md) var(--space-lg)';
-                notification.style.borderRadius = 'var(--radius-md)';
-                notification.style.boxShadow = 'var(--shadow-lg)';
-                notification.style.zIndex = 'var(--z-modal)';
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            notification.style.position = 'fixed';
+            notification.style.top = '100px';
+            notification.style.right = '20px';
+            notification.style.background = 'var(--primary-color)';
+            notification.style.color = 'white';
+            notification.style.padding = 'var(--space-md) var(--space-lg)';
+            notification.style.borderRadius = 'var(--radius-md)';
+            notification.style.boxShadow = 'var(--shadow-lg)';
+            notification.style.zIndex = 'var(--z-modal)';
+            notification.style.transform = 'translateX(150%)';
+            notification.style.transition = 'transform var(--transition-base)';
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.transform = 'translateX(0)';
+            }, 10);
+            
+            setTimeout(() => {
                 notification.style.transform = 'translateX(150%)';
-                notification.style.transition = 'transform var(--transition-base)';
-                
-                document.body.appendChild(notification);
-                
                 setTimeout(() => {
-                    notification.style.transform = 'translateX(0)';
-                }, 10);
-                
-                setTimeout(() => {
-                    notification.style.transform = 'translateX(150%)';
-                    setTimeout(() => {
-                        if (notification.parentNode) {
-                            notification.parentNode.removeChild(notification);
-                        }
-                    }, 300);
-                }, 3000);
-            }
-
-            // Add to cart button event
-            if (addToCartBtn) {
-                addToCartBtn.addEventListener('click', () => {
-                    const quantity = parseInt(quantityInput.value) || 1;
-                    // In real app, you would add product with quantity
-                    addToCart(productData.id);
-                    showNotification(`${quantity} × ${productData.name} added to cart!`);
-                });
-            }
-
-            // Wishlist button event
-            if (wishlistBtnProduct) {
-                wishlistBtnProduct.addEventListener('click', () => {
-                    wishlistBtnProduct.classList.toggle('active');
-                    const svg = wishlistBtnProduct.querySelector('svg');
-                    if (wishlistBtnProduct.classList.contains('active')) {
-                        svg.setAttribute('fill', 'currentColor');
-                        showNotification('Added to wishlist!');
-                    } else {
-                        svg.setAttribute('fill', 'none');
-                        showNotification('Removed from wishlist!');
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
                     }
-                });
-            }
+                }, 300);
+            }, 3000);
+        }
 
-            // Initialize the page
-            initProductPage();
-        });
-    </script>
+        // Add to cart button event
+        if (addToCartBtn) {
+            addToCartBtn.addEventListener('click', () => {
+                if (!productData) return;
+                const quantity = parseInt(quantityInput.value) || 1;
+                addToCart(productData.id);
+                showNotification(`${quantity} × ${productData.name} added to cart!`);
+            });
+        }
+
+        // Wishlist button event
+        if (wishlistBtnProduct) {
+            wishlistBtnProduct.addEventListener('click', () => {
+                if (!productData) return;
+                wishlistBtnProduct.classList.toggle('active');
+                const svg = wishlistBtnProduct.querySelector('svg');
+                if (wishlistBtnProduct.classList.contains('active')) {
+                    svg.setAttribute('fill', 'currentColor');
+                    showNotification('Added to wishlist!');
+                } else {
+                    svg.setAttribute('fill', 'none');
+                    showNotification('Removed from wishlist!');
+                }
+            });
+        }
+
+        // Initialize the page
+        initProductPage();
+    });
+</script>
 </body>
 </html>
